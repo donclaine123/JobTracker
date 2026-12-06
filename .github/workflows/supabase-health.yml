@@ -1,0 +1,23 @@
+name: Supabase health check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */8 * * *'
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read Supabase health row
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 20 \
+            -H "apikey: ${SUPABASE_KEY}" \
+            "${SUPABASE_URL%/}/rest/v1/health_check?select=ok&limit=1" \
+            | jq -e '.[0].ok == true'
